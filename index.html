@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f0">
+<title>馅多多｜订单管理</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#292821;--muted:#817d72;--line:#e9e5dc;--accent:#8b3d2e;--green:#28734d;--red:#b64235}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 14px 40px}
+.brand{font-size:25px;font-weight:800;letter-spacing:2px}
+.sub{font-size:13px;color:var(--muted);margin-top:5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:15px;box-shadow:0 3px 14px #29282108}
+h2{font-size:17px;margin:0 0 13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+input,select,button{font:inherit}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:45px}
+button{border:0;border-radius:10px;padding:12px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:#fff}
+.secondary{background:#eeeae1;color:var(--ink)}
+.danger{background:#f8e9e6;color:var(--red)}
+.full{width:100%;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#faf8f3;border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:23px}
+.stat span{font-size:12px;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{padding:9px 13px;background:#eeeae1;color:var(--ink)}
+.filters button.active{background:var(--accent);color:white}
+.order{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:10px}
+.order-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.table{font-size:19px;font-weight:800}
+.tag{font-size:12px;border-radius:20px;padding:5px 9px;background:#f5eee8;color:var(--accent);white-space:nowrap}
+.tag.paid{background:#e8f3ec;color:var(--green)}
+.details{font-size:14px;color:#5f5b52;margin-top:8px}
+.actions{display:flex;gap:8px;margin-top:11px}
+.actions button{flex:1;padding:9px;font-size:13px}
+.muted{font-size:12px;color:var(--muted);line-height:1.6}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hidden{display:none!important}
+.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.wrap{padding:16px 11px 30px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand">馅多多手工水饺</div>
+<div class="sub">门店订单管理 · 两部手机实时同步</div>
+</header>
+
+<section class="card" id="loginCard">
+<h2>店铺登录</h2>
+<label for="email">邮箱</label>
+<input id="email" type="email" autocomplete="username" placeholder="创建用户时使用的邮箱">
+<label for="password" style="margin-top:10px">密码</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="店铺登录密码">
+<button class="primary full" id="loginBtn">登录</button>
+<div class="status" id="loginStatus"></div>
+<div class="muted">两部手机使用同一个店铺账号登录即可同步订单。</div>
+</section>
+
+<main id="app" class="hidden">
+<section class="card">
+<div class="row">
+<h2 style="margin:0">今日订单</h2>
+<button class="secondary" id="logoutBtn">退出登录</button>
+</div>
+<div class="stats" style="margin-top:14px">
+<div class="stat"><b id="totalCount">0</b><span>订单总数</span></div>
+<div class="stat"><b id="unpaidCount">0</b><span>未结算</span></div>
+<div class="stat"><b id="paidCount">0</b><span>已结算</span></div>
+</div>
+</section>
+
+<section class="card">
+<h2 id="formTitle">添加订单</h2>
+<div class="grid">
+<div>
+<label for="tableNo">桌号</label>
+<input id="tableNo" placeholder="例如：1号桌" maxlength="30">
+</div>
+<div>
+<label for="dumpling">饺子品种</label>
+<select id="dumpling">
+<option>韭菜鸡蛋</option>
+<option>韭菜肉</option>
+<option>白菜肉</option>
+<option>萝卜肉</option>
+<option>猪肉大葱</option>
+</select>
+</div>
+<div>
+<label for="portion">规格</label>
+<select id="portion">
+<option>大份</option>
+<option selected>中份</option>
+<option>小份</option>
+</select>
+</div>
+<div>
+<label for="paid">结算状态</label>
+<select id="paid">
+<option value="false">未结算</option>
+<option value="true">已结算</option>
+</select>
+</div>
+</div>
+<button class="primary full" id="saveBtn">添加订单</button>
+<button class="secondary full hidden" id="cancelEditBtn">取消修改</button>
+<div class="status" id="appStatus"></div>
+</section>
+
+<section class="card">
+<div class="row" style="margin-bottom:12px">
+<h2 style="margin:0">订单列表</h2>
+<button class="danger" id="clearBtn">打烊清空</button>
+</div>
+<div class="filters">
+<button class="active" data-filter="all">全部</button>
+<button data-filter="unpaid">未结算</button>
+<button data-filter="paid">已结算</button>
+</div>
+<div id="orders"><div class="empty">正在加载订单…</div></div>
+<div class="muted" style="margin-top:12px">订单实时同步。打烊清空会删除当前订单，且无法恢复，请确认当天营业结束后再操作。</div>
+</section>
+</main>
+</div>
+
+<script>
+(() => {
+const SUPABASE_URL = "https://hpsfctxdorsubqwdrcnl.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fsdgk2Nhd9NqzaijvG9m1Q_gAgCBg9y";
+
+const { createClient } = window.supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+let orders = [], filter = "all", editingId = null, channel = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const status = (id, msg) => $(id).textContent = msg;
+
+async function loadOrders() {
+const { data, error } = await db.from("orders").select("*").order("created_at", {ascending:false});
+if (error) {
+status("appStatus", "读取失败：" + error.message);
+return;
+}
+orders = data || [];
+render();
+}
+
+function render() {
+$("totalCount").textContent = orders.length;
+$("paidCount").textContent = orders.filter(o => o.paid).length;
+$("unpaidCount").textContent = orders.filter(o => !o.paid).length;
+
+const shown = orders.filter(o =>
+filter === "all" || (filter === "paid" ? o.paid : !o.paid)
+);
+
+$("orders").innerHTML = shown.length ? shown.map(o => `
+<article class="order">
+<div class="order-top">
+<div class="table">${esc(o.table_no)}</div>
+<span class="tag ${o.paid ? "paid" : ""}">${o.paid ? "已结算" : "未结算"}</span>
+</div>
+<div class="details">${esc(o.dumpling_type)} · ${esc(o.portion)}</div>
+<div class="actions">
+<button class="secondary" data-action="toggle" data-id="${o.id}">${o.paid ? "改为未结算" : "标记已结算"}</button>
+<button class="secondary" data-action="edit" data-id="${o.id}">修改</button>
+<button class="danger" data-action="delete" data-id="${o.id}">删除</button>
+</div>
+</article>`).join("") : '<div class="empty">暂无订单</div>';
+
+document.querySelectorAll(".filters button").forEach(b =>
+b.classList.toggle("active", b.dataset.filter === filter)
+);
+}
+
+function resetForm() {
+editingId = null;
+$("tableNo").value = "";
+$("dumpling").selectedIndex = 0;
+$("portion").value = "中份";
+$("paid").value = "false";
+$("formTitle").textContent = "添加订单";
+$("saveBtn").textContent = "添加订单";
+$("cancelEditBtn").classList.add("hidden");
+}
+
+$("saveBtn").addEventListener("click", async () => {
+const table_no = $("tableNo").value.trim();
+
+if (!table_no) {
+status("appStatus", "请先填写桌号。");
+$("tableNo").focus();
+return;
+}
+
+const payload = {
+table_no,
+dumpling_type:$("dumpling").value,
+portion:$("portion").value,
+paid:$("paid").value === "true"
+};
+
+$("saveBtn").disabled = true;
+
+const result = editingId
+? await db.from("orders").update(payload).eq("id", editingId)
+: await db.from("orders").insert(payload);
+
+$("saveBtn").disabled = false;
+
+if (result.error) {
+status("appStatus", "保存失败：" + result.error.message);
+return;
+}
+
+status("appStatus", editingId ? "订单已修改。" : "订单已添加。");
+resetForm();
+await loadOrders();
+});
+
+$("cancelEditBtn").addEventListener("click", resetForm);
+
+$("orders").addEventListener("click", async e => {
+const b = e.target.closest("button[data-action]");
+if (!b) return;
+
+const id = Number(b.dataset.id);
+const action = b.dataset.action;
+const order = orders.find(o => Number(o.id) === id);
+
+if (!order) return;
+
+let result;
+
+if (action === "edit") {
+editingId = id;
+$("tableNo").value = order.table_no;
+$("dumpling").value = order.dumpling_type;
+$("portion").value = order.portion;
+$("paid").value = String(!!order.paid);
+$("formTitle").textContent = "修改订单";
+$("saveBtn").textContent = "保存修改";
+$("cancelEditBtn").classList.remove("hidden");
+window.scrollTo({top:0,behavior:"smooth"});
+return;
+}
+
+if (action === "toggle") {
+result = await db.from("orders").update({paid:!order.paid}).eq("id", id);
+}
+
+if (action === "delete") {
+if (!confirm(`确定删除「${order.table_no}」的订单吗？`)) return;
+result = await db.from("orders").delete().eq("id", id);
+}
+
+if (result?.error) {
+status("appStatus", "操作失败：" + result.error.message);
+} else {
+status("appStatus", "操作成功。");
+await loadOrders();
+}
+});
+
+document.querySelectorAll(".filters button").forEach(b =>
+b.addEventListener("click", () => {
+filter = b.dataset.filter;
+render();
+})
+);
+
+$("clearBtn").addEventListener("click", async () => {
+if (!orders.length) {
+alert("当前没有订单。");
+return;
+}
+
+if (!confirm(`确定清空全部 ${orders.length} 条订单吗？此操作无法恢复！`)) return;
+
+const {error} = await db.from("orders").delete().not("id","is",null);
+
+if (error) {
+status("appStatus", "清空失败：" + error.message);
+} else {
+resetForm();
+status("appStatus", "当天订单已清空。");
+await loadOrders();
+}
+});
+
+async function showApp(session) {
+$("loginCard").classList.toggle("hidden", !!session);
+$("app").classList.toggle("hidden", !session);
+
+if (!session) {
+if (channel) {
+await db.removeChannel(channel);
+channel = null;
+}
+return;
+}
+
+await loadOrders();
+
+if (!channel) {
+channel = db.channel("orders-live")
+.on("postgres_changes",
+{event:"*",schema:"public",table:"orders"},
+() => loadOrders()
+).subscribe();
+}
+}
+
+$("loginBtn").addEventListener("click", async () => {
+status("loginStatus", "正在登录…");
+
+const {data,error} = await db.auth.signInWithPassword({
+email:$("email").value.trim(),
+password:$("password").value
+});
+
+if (error) {
+status("loginStatus", "登录失败：" + error.message);
+return;
+}
+
+status("loginStatus", "登录成功。");
+await showApp(data.session);
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+await db.auth.signOut();
+resetForm();
+});
+
+db.auth.onAuthStateChange((_event, session) => {
+showApp(session);
+});
+
+db.auth.getSession().then(({data}) => showApp(data.session));
+})();
+</script>
+</body>
+</html>
