@@ -8,28 +8,79 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#292821;--muted:#817d72;--line:#e9e5dc;--accent:#8b3d2e;--green:#28734d;--red:#b64235}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:20px 14px 40px}.brand{font-size:25px;font-weight:800;letter-spacing:2px}.sub{font-size:13px;color:var(--muted);margin-top:5px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 14px 40px}
+.brand{font-size:25px;font-weight:800;letter-spacing:2px}
+.sub{font-size:13px;color:var(--muted);margin-top:5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:15px;box-shadow:0 3px 14px #29282108}
-h2{font-size:17px;margin:0 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2{font-size:17px;margin:0 0 13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
-input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:45px}
+input,select,button{font:inherit}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:45px}
 button{border:0;border-radius:10px;padding:12px 15px;font-weight:700;cursor:pointer}
-button:disabled{opacity:.55}.primary{background:var(--accent);color:#fff}.secondary{background:#eeeae1;color:var(--ink)}.danger{background:#f8e9e6;color:var(--red)}
-.full{width:100%;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats.has-amount{grid-template-columns:repeat(4,1fr)}.stat{background:#faf8f3;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted)}
-.filters{display:flex;gap:8px;flex-wrap:wrap}.filters button{padding:9px 13px;background:#eeeae1;color:var(--ink)}.filters button.active{background:var(--accent);color:white}
-.order{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:10px}.order-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.table{font-size:19px;font-weight:800}.tag{font-size:12px;border-radius:20px;padding:5px 9px;background:#f5eee8;color:var(--accent);white-space:nowrap}.tag.paid{background:#e8f3ec;color:var(--green)}
-.details{font-size:14px;color:#5f5b52;margin-top:8px;line-height:1.75}.actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}.actions button{flex:1 1 30%;padding:9px;font-size:13px}.order-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px}.order-total{font-size:18px;font-weight:800;color:var(--accent);margin-right:auto}.order-time{font-size:13px;color:var(--muted)}.paid-label{font-size:12px;color:var(--green);font-weight:700}.served-tag{background:#f5eee8;color:var(--accent)}.served-tag.served{background:#e8f3ec;color:var(--green)}
-.muted{font-size:12px;color:var(--muted);line-height:1.6}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.hidden{display:none!important}.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}.empty{text-align:center;color:var(--muted);padding:24px 8px}
-.itemline{border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:9px}.itemline .grid{grid-template-columns:1.35fr 1fr .8fr}.itemhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px}.smallbtn{padding:7px 10px;font-size:12px}.money{font-weight:800;color:var(--accent);text-align:right;margin-top:7px}.chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{padding:9px 12px;background:#eeeae1;color:var(--ink);font-size:13px}.chips button.active{background:var(--accent);color:#fff}
-.summaryline{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px}.total{font-size:20px;font-weight:800;color:var(--accent);text-align:right;margin-top:12px}
-.chartrow{display:grid;grid-template-columns:82px 1fr 38px;gap:8px;align-items:center;margin:10px 0;font-size:12px}.barbg{height:9px;background:#f0ede6;border-radius:20px;overflow:hidden}.bar{height:100%;background:var(--accent);border-radius:20px}.typebar{height:9px;background:#eeeae1;border-radius:20px;overflow:hidden}.typebar i{display:block;height:100%;background:var(--green)}
-@media(max-width:420px){.wrap{padding:16px 11px 30px}.card{padding:14px}.itemline .grid{grid-template-columns:1.25fr .9fr .7fr;gap:6px}.itemline .grid input,.itemline .grid select{padding:9px 6px;font-size:13px;min-width:0}.itemline .grid label{font-size:11px}.stats.has-amount{grid-template-columns:repeat(2,1fr)}}
+button:disabled{opacity:.55}
+.primary{background:var(--accent);color:#fff}
+.secondary{background:#eeeae1;color:var(--ink)}
+.danger{background:#f8e9e6;color:var(--red)}
+.full{width:100%;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#faf8f3;border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:23px}
+.stat span{font-size:12px;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{padding:9px 13px;background:#eeeae1;color:var(--ink)}
+.filters button.active{background:var(--accent);color:white}
+.order{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:10px}
+.table{font-size:19px;font-weight:800}
+.details{font-size:19px;font-weight:800;color:var(--ink);margin:0;line-height:1.65}
+.food-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.food-name{font-size:19px;font-weight:800;line-height:1.5;min-width:0}
+.status-tag{font-size:13px;font-weight:800;border-radius:20px;padding:5px 10px;white-space:nowrap;flex-shrink:0}
+.status-red{background:#f8e9e6;color:var(--red)}
+.status-green{background:#e8f3ec;color:var(--green)}
+.actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.actions button{flex:1 1 30%;padding:9px;font-size:13px}
+.order-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px}
+.order-total{font-size:18px;font-weight:800;color:var(--accent)}
+.order-time{font-size:13px;color:var(--muted);margin-left:auto}
+.muted{font-size:12px;color:var(--muted);line-height:1.6}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hidden{display:none!important}
+.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.itemline{border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:9px}
+.itemline .grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.itemhead{display:flex;justify-content:flex-end;align-items:center;margin-bottom:8px}
+.smallbtn{padding:7px 10px;font-size:12px}
+.money{font-weight:800;color:var(--accent);text-align:right;margin-top:7px}
+.qty-options{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.qty-options button{padding:11px 0;min-height:45px;background:#eeeae1;color:var(--ink);font-size:14px;border:1px solid var(--line)}
+.qty-options button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.summaryline{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px}
+.total{font-size:20px;font-weight:800;color:var(--accent);text-align:right;margin-top:12px}
+.chartrow{display:grid;grid-template-columns:82px 1fr 38px;gap:8px;align-items:center;margin:10px 0;font-size:12px}
+.barbg{height:9px;background:#f0ede6;border-radius:20px;overflow:hidden}
+.bar{height:100%;background:var(--accent);border-radius:20px}
+.typebar{height:9px;background:#eeeae1;border-radius:20px;overflow:hidden}
+.typebar i{display:block;height:100%;background:var(--green)}
+@media(max-width:420px){
+.wrap{padding:16px 11px 30px}
+.card{padding:14px}
+.itemline .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.itemline .grid select{padding:9px 5px;font-size:12px;min-width:0}
+.itemline .grid label{font-size:12px}
+.food-name{font-size:19px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="brand">馅多多手工水饺</div><div class="sub">门店订单管理 · 两部手机实时同步</div></header>
+<header>
+<div class="brand">馅多多手工水饺</div>
+<div class="sub">门店订单管理 · 两部手机实时同步</div>
+</header>
 
 <section class="card" id="loginCard">
 <h2>店铺登录</h2>
@@ -65,12 +116,12 @@ button:disabled{opacity:.55}.primary{background:var(--accent);color:#fff}.second
 <div class="stat"><b id="totalCount">0</b><span>订单总数</span></div>
 <div class="stat"><b id="unpaidCount">0</b><span>未结算</span></div>
 <div class="stat"><b id="paidCount">0</b><span>已结算</span></div>
-<div class="stat operator-only"><b id="totalAmount">¥0</b><span>总金额</span></div>
 </div>
 </section>
 
 <section class="card operator-only" id="formCard">
 <h2 id="formTitle">添加订单</h2>
+
 <div>
 <label for="tableNo">桌号</label>
 <select id="tableNo">
@@ -87,6 +138,7 @@ button:disabled{opacity:.55}.primary{background:var(--accent);color:#fff}.second
 <h2 style="margin:0;font-size:15px">饺子品种和份量</h2>
 <button class="secondary smallbtn" id="addItemBtn">＋ 添加品种</button>
 </div>
+
 <div id="itemLines"></div>
 
 <div class="grid" style="margin-top:13px">
@@ -103,6 +155,7 @@ button:disabled{opacity:.55}.primary{background:var(--accent);color:#fff}.second
 <div class="summaryline"><span>饺子小计</span><b id="foodSubtotal">¥0</b></div>
 <div class="summaryline"><span>小菜 + 酒水</span><b id="extrasSubtotal">¥0</b></div>
 <div class="total" id="formTotal">合计：¥0</div>
+
 <button class="primary full" id="saveBtn">添加订单</button>
 <button class="secondary full hidden" id="cancelEditBtn">取消修改</button>
 <div class="status" id="appStatus"></div>
@@ -183,11 +236,16 @@ const a=normalizedItems(o);
 return a.length>0&&a.every(i=>i.served===true);
 }
 
+function orderGroup(o){
+if(!isServed(o))return 0;
+if(isServed(o)&&!o.paid)return 1;
+return 2;
+}
+
 function sortedOrders(list){
 return [...list].sort((a,b)=>{
-const sa=isServed(a)?1:0;
-const sb=isServed(b)?1:0;
-if(sa!==sb)return sa-sb;
+const ga=orderGroup(a),gb=orderGroup(b);
+if(ga!==gb)return ga-gb;
 return new Date(a.created_at)-new Date(b.created_at);
 });
 }
@@ -221,7 +279,6 @@ const typeOptions=types.map(t=>`<option ${t===item.type?"selected":""}>${t}</opt
 
 box.innerHTML=`
 <div class="itemhead">
-<span>品种项目</span>
 <button type="button" class="danger smallbtn removeItem">删除此项</button>
 </div>
 <div class="grid">
@@ -234,8 +291,10 @@ box.innerHTML=`
 <select class="itemPortion"></select>
 </div>
 <div>
-<label>数量（份）</label>
-<input class="itemQty" type="number" min="1" step="1" inputmode="numeric" value="${Math.max(1,Number(item.qty)||1)}">
+<label>数量</label>
+<div class="qty-options">
+${[1,2,3,4,5].map(n=>`<button type="button" class="qty-btn ${Number(item.qty||1)===n?'active':''}" data-qty="${n}">${n}</button>`).join('')}
+</div>
 </div>
 </div>
 <div class="money itemPrice"></div>`;
@@ -252,7 +311,17 @@ updateFormTotal();
 
 type.addEventListener("change",()=>syncPortions());
 portion.addEventListener("change",updateFormTotal);
-box.querySelector(".itemQty").addEventListener("input",updateFormTotal);
+
+box.querySelectorAll(".qty-btn").forEach(btn=>{
+btn.addEventListener("click",()=>{
+box.dataset.qty=btn.dataset.qty;
+box.querySelectorAll(".qty-btn").forEach(x=>x.classList.toggle("active",x===btn));
+updateFormTotal();
+});
+});
+
+box.dataset.qty=Math.max(1,Math.min(5,Number(item.qty)||1));
+
 box.querySelector(".removeItem").addEventListener("click",()=>{
 box.remove();
 updateFormTotal();
@@ -265,24 +334,22 @@ function readItems(){
 return [...$("itemLines").querySelectorAll(".itemline")].map(box=>({
 type:box.querySelector(".itemType").value,
 portion:box.querySelector(".itemPortion").value,
-qty:Math.max(1,parseInt(box.querySelector(".itemQty").value)||1)
+qty:Math.max(1,Math.min(5,Number(box.dataset.qty)||1))
 }));
 }
 
 function updateFormTotal(){
 let food=0;
-
 document.querySelectorAll(".itemline").forEach(box=>{
 const t=box.querySelector(".itemType").value;
 const p=box.querySelector(".itemPortion").value;
-const q=Math.max(1,parseInt(box.querySelector(".itemQty").value)||1);
+const q=Math.max(1,Math.min(5,Number(box.dataset.qty)||1));
 const v=priceOf(t,p)*q;
 food+=v;
 box.querySelector(".itemPrice").textContent=`${p} ${q}份：${priceOf(t,p)} × ${q} = ¥${v}`;
 });
 
 const extra=Math.max(0,Number($("sidePrice").value)||0)+Math.max(0,Number($("drinkPrice").value)||0);
-
 $("foodSubtotal").textContent="¥"+food;
 $("extrasSubtotal").textContent="¥"+extra;
 $("formTotal").textContent="合计：¥"+(food+extra);
@@ -307,13 +374,10 @@ const list=todayOrders();
 $("totalCount").textContent=list.length;
 $("paidCount").textContent=list.filter(o=>o.paid).length;
 $("unpaidCount").textContent=list.filter(o=>!o.paid).length;
-$("totalAmount").textContent="¥"+list.reduce((sum,o)=>sum+calc(o),0);
 
 $("statsDate").textContent=new Date().toLocaleDateString("zh-CN",{
 year:"numeric",month:"2-digit",day:"2-digit"
 });
-
-$("todayStats").classList.toggle("has-amount",mode==="operator");
 
 let visible=list;
 
@@ -323,53 +387,42 @@ visible=visible.filter(o=>!(isServed(o)&&o.paid));
 
 visible=sortedOrders(visible);
 
-const shown=visible.filter(o=>
-filter==="all"||(filter==="paid"?o.paid:!o.paid)
-);
+const shown=visible.filter(o=>filter==="all"||(filter==="paid"?o.paid:!o.paid));
 
 $("orders").innerHTML=shown.length?shown.map(o=>{
 const items=normalizedItems(o);
+const served=isServed(o);
 
-const lines=items.map(i=>`
-<div>${esc(i.type)}-${esc(i.portion)}-${Number(i.qty)||1}份（${priceOf(i.type,i.portion)}）</div>
+const lines=items.map((i,index)=>`
+<div class="food-row">
+<span class="food-name">${esc(i.type)}-${esc(i.portion)}-${Number(i.qty)||1}份（${priceOf(i.type,i.portion)}）</span>
+${index===0?`<span class="status-tag ${served?"status-green":"status-red"}">${served?"已上桌":"未上桌"}</span>`:""}
+</div>
 `).join("");
 
-const extras=(Number(o.side_dish_price||0)||Number(o.drink_price||0))
-?`<div>小菜：${Number(o.side_dish_price||0)}元　酒水：${Number(o.drink_price||0)}元</div>`
-:"";
-
-const served=isServed(o);
+const extras=(Number(o.side_dish_price||0)||Number(o.drink_price||0))?
+`<div style="font-size:13px;color:var(--muted);margin-top:4px">小菜：${Number(o.side_dish_price||0)}元　酒水：${Number(o.drink_price||0)}元</div>`:"";
 
 return `
 <article class="order">
-<div class="details" style="margin:0;font-weight:600">
-${lines}${extras}
-</div>
-
+<div class="details">${lines}${extras}</div>
+<div class="table" style="margin-top:7px">${esc(o.table_no||"暂不确定")}</div>
 <div class="order-meta">
 <b class="order-total">合计：¥${calc(o)}</b>
 <span class="order-time">${new Date(o.created_at).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})}</span>
-<span class="tag served-tag ${served?"served":""}">${served?"已上桌":"未上桌"}</span>
-<span class="paid-label">${o.paid?"已结算":"未结算"}</span>
+<span class="status-tag ${o.paid?"status-green":"status-red"}">${o.paid?"已结算":"未结算"}</span>
 </div>
-
-<div class="table" style="margin-top:8px">${esc(o.table_no||"暂不确定")}</div>
-
 ${mode==="operator"?`
 <div class="actions">
 <button class="secondary" data-action="served" data-id="${o.id}">${served?"改为未上桌":"标记已上桌"}</button>
 <button class="secondary" data-action="toggle" data-id="${o.id}">${o.paid?"改为未结算":"标记已结算"}</button>
 <button class="secondary" data-action="edit" data-id="${o.id}">修改</button>
 <button class="danger" data-action="delete" data-id="${o.id}">删除</button>
-</div>
-`:""}
+</div>`:""}
 </article>`;
 }).join(""):'<div class="empty">暂无今日订单</div>';
 
-document.querySelectorAll(".filters button").forEach(b=>
-b.classList.toggle("active",b.dataset.filter===filter)
-);
-
+document.querySelectorAll(".filters button").forEach(b=>b.classList.toggle("active",b.dataset.filter===filter));
 renderStats(list);
 }
 
@@ -400,8 +453,7 @@ $("timeStats").innerHTML=counts.map(([n,c])=>`
 <span>${n}</span>
 <div class="barbg"><div class="bar" style="width:${c/max*100}%"></div></div>
 <b>${c}</b>
-</div>
-`).join("");
+</div>`).join("");
 
 const totals=types.map(t=>[
 t,
@@ -415,20 +467,16 @@ $("typeStats").innerHTML=totals.map(([t,c])=>`
 <span>${t}</span>
 <div class="typebar"><i style="width:${sum?c/sum*100:0}%"></i></div>
 <b>${c}份</b>
-</div>
-`).join("")+`<div class="muted">总计 ${sum} 份</div>`;
+</div>`).join("")+`<div class="muted">总计 ${sum} 份</div>`;
 }
 
 function setMode(m){
 mode=m;
+localStorage.setItem("xianduoduo_mode",m);
 filter="all";
 $("modeCard").classList.add("hidden");
 $("workspace").classList.remove("hidden");
-
-document.querySelectorAll(".operator-only").forEach(el=>
-el.classList.toggle("hidden",m!=="operator")
-);
-
+document.querySelectorAll(".operator-only").forEach(el=>el.classList.toggle("hidden",m!=="operator"));
 render();
 }
 
@@ -480,9 +528,9 @@ portion:items.map(i=>i.portion).join("、")
 
 $("saveBtn").disabled=true;
 
-const result=editingId
-?await db.from("orders").update(payload).eq("id",editingId)
-:await db.from("orders").insert(payload);
+const result=editingId?
+await db.from("orders").update(payload).eq("id",editingId):
+await db.from("orders").insert(payload);
 
 $("saveBtn").disabled=false;
 
@@ -546,12 +594,12 @@ await loadOrders();
 }
 };
 
-document.querySelectorAll(".filters button").forEach(b=>
+document.querySelectorAll(".filters button").forEach(b=>{
 b.onclick=()=>{
 filter=b.dataset.filter;
 render();
-}
-);
+};
+});
 
 $("clearBtn").onclick=async()=>{
 const list=todayOrders();
@@ -591,8 +639,7 @@ if(m>=1080)return "18:00以后";
 return "其它时间";
 };
 
-list.forEach(o=>{
-normalizedItems(o).forEach(i=>{
+list.forEach(o=>normalizedItems(o).forEach(i=>{
 const qty=Number(i.qty)||1;
 const period=bucketName(new Date(o.created_at));
 
@@ -612,8 +659,7 @@ o.paid?"已结算":"未结算"
 if(!summary[i.type])summary[i.type]={total:0,periods:{}};
 summary[i.type].total+=qty;
 summary[i.type].periods[period]=(summary[i.type].periods[period]||0)+qty;
-});
-});
+}));
 
 rows.push([]);
 rows.push(["品种汇总","总份数","集中时间段"]);
@@ -623,9 +669,7 @@ const top=Object.entries(v.periods).sort((a,b)=>b[1]-a[1])[0];
 rows.push([t,v.total,top?`${top[0]}（${top[1]}份）`:"暂无数据"]);
 });
 
-const csv="\ufeff"+rows.map(r=>
-r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")
-).join("\r\n");
+const csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
 
 const a=document.createElement("a");
 const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
@@ -635,11 +679,14 @@ a.click();
 URL.revokeObjectURL(url);
 };
 
+let activeUserId=null;
+
 async function showApp(session){
 $("loginCard").classList.toggle("hidden",!!session);
 $("app").classList.toggle("hidden",!session);
 
 if(!session){
+activeUserId=null;
 if(channel){
 await db.removeChannel(channel);
 channel=null;
@@ -647,11 +694,20 @@ channel=null;
 return;
 }
 
+if(activeUserId===session.user.id&&mode)return;
+
+activeUserId=session.user.id;
+await loadOrders();
+
+const savedMode=localStorage.getItem("xianduoduo_mode");
+
+if(savedMode==="operator"||savedMode==="display"){
+setMode(savedMode);
+}else{
 $("modeCard").classList.remove("hidden");
 $("workspace").classList.add("hidden");
 mode=null;
-
-await loadOrders();
+}
 
 if(!channel){
 channel=db.channel("orders-live")
