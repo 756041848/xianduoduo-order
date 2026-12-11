@@ -8,74 +8,28 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#292821;--muted:#817d72;--line:#e9e5dc;--accent:#8b3d2e;--green:#28734d;--red:#b64235}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:20px 14px 40px}
-.brand{font-size:25px;font-weight:800;letter-spacing:2px}
-.sub{font-size:13px;color:var(--muted);margin-top:5px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 14px 40px}.brand{font-size:25px;font-weight:800;letter-spacing:2px}.sub{font-size:13px;color:var(--muted);margin-top:5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:15px;box-shadow:0 3px 14px #29282108}
-h2{font-size:17px;margin:0 0 13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2{font-size:17px;margin:0 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
-input,select,button{font:inherit}
-input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:45px}
+input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:45px}
 button{border:0;border-radius:10px;padding:12px 15px;font-weight:700;cursor:pointer}
-button:disabled{opacity:.55}
-.primary{background:var(--accent);color:#fff}
-.secondary{background:#eeeae1;color:var(--ink)}
-.danger{background:#f8e9e6;color:var(--red)}
-.full{width:100%;margin-top:12px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:#faf8f3;border-radius:12px;padding:12px;text-align:center}
-.stat b{display:block;font-size:23px}
-.stat span{font-size:12px;color:var(--muted)}
-.filters{display:flex;gap:8px;flex-wrap:wrap}
-.filters button{padding:9px 13px;background:#eeeae1;color:var(--ink)}
-.filters button.active{background:var(--accent);color:white}
-.order{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:10px}
-.order-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.table{font-size:19px;font-weight:800}
-.tag{font-size:12px;border-radius:20px;padding:5px 9px;background:#f5eee8;color:var(--accent);white-space:nowrap}
-.tag.paid{background:#e8f3ec;color:var(--green)}
-.details{font-size:14px;color:#5f5b52;margin-top:8px;line-height:1.75}
-.order-items{font-size:17px;font-weight:800;color:var(--ink);line-height:1.65}
-.order-item{display:block}
-.order-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
-.order-total{font-size:21px;font-weight:900;color:var(--accent)}
-.order-time{font-size:13px;color:var(--muted);white-space:nowrap}
-.actions{display:flex;gap:8px;margin-top:11px}
-.actions button{flex:1;padding:9px;font-size:13px}
-.muted{font-size:12px;color:var(--muted);line-height:1.6}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.hidden{display:none!important}
-.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
-.empty{text-align:center;color:var(--muted);padding:24px 8px}
-.itemline{border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:9px}
-.itemline .grid{grid-template-columns:1.35fr 1fr .8fr}
-.itemhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px}
-.smallbtn{padding:7px 10px;font-size:12px}
-.money{font-weight:800;color:var(--accent);text-align:right;margin-top:7px}
-.summaryline{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px}
-.total{font-size:20px;font-weight:800;color:var(--accent);text-align:right;margin-top:12px}
-.chartrow{display:grid;grid-template-columns:82px 1fr 38px;gap:8px;align-items:center;margin:10px 0;font-size:12px}
-.barbg{height:9px;background:#f0ede6;border-radius:20px;overflow:hidden}
-.bar{height:100%;background:var(--accent);border-radius:20px}
-.typebar{height:9px;background:#eeeae1;border-radius:20px;overflow:hidden}
-.typebar i{display:block;height:100%;background:var(--green)}
-@media(max-width:420px){
-.wrap{padding:16px 11px 30px}
-.card{padding:14px}
-.itemline .grid{grid-template-columns:1fr 1fr}
-.itemline .grid>div:first-child{grid-column:1/-1}
-}
+button:disabled{opacity:.55}.primary{background:var(--accent);color:#fff}.secondary{background:#eeeae1;color:var(--ink)}.danger{background:#f8e9e6;color:var(--red)}
+.full{width:100%;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats.has-amount{grid-template-columns:repeat(4,1fr)}.stat{background:#faf8f3;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}.filters button{padding:9px 13px;background:#eeeae1;color:var(--ink)}.filters button.active{background:var(--accent);color:white}
+.order{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:10px}.order-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.table{font-size:19px;font-weight:800}.tag{font-size:12px;border-radius:20px;padding:5px 9px;background:#f5eee8;color:var(--accent);white-space:nowrap}.tag.paid{background:#e8f3ec;color:var(--green)}
+.details{font-size:14px;color:#5f5b52;margin-top:8px;line-height:1.75}.actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}.actions button{flex:1 1 30%;padding:9px;font-size:13px}.order-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px}.order-total{font-size:18px;font-weight:800;color:var(--accent);margin-right:auto}.order-time{font-size:13px;color:var(--muted)}.paid-label{font-size:12px;color:var(--green);font-weight:700}.served-tag{background:#f5eee8;color:var(--accent)}.served-tag.served{background:#e8f3ec;color:var(--green)}
+.muted{font-size:12px;color:var(--muted);line-height:1.6}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.hidden{display:none!important}.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.itemline{border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:9px}.itemline .grid{grid-template-columns:1.35fr 1fr .8fr}.itemhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px}.smallbtn{padding:7px 10px;font-size:12px}.money{font-weight:800;color:var(--accent);text-align:right;margin-top:7px}.chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{padding:9px 12px;background:#eeeae1;color:var(--ink);font-size:13px}.chips button.active{background:var(--accent);color:#fff}
+.summaryline{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px}.total{font-size:20px;font-weight:800;color:var(--accent);text-align:right;margin-top:12px}
+.chartrow{display:grid;grid-template-columns:82px 1fr 38px;gap:8px;align-items:center;margin:10px 0;font-size:12px}.barbg{height:9px;background:#f0ede6;border-radius:20px;overflow:hidden}.bar{height:100%;background:var(--accent);border-radius:20px}.typebar{height:9px;background:#eeeae1;border-radius:20px;overflow:hidden}.typebar i{display:block;height:100%;background:var(--green)}
+@media(max-width:420px){.wrap{padding:16px 11px 30px}.card{padding:14px}.itemline .grid{grid-template-columns:1.25fr .9fr .7fr;gap:6px}.itemline .grid input,.itemline .grid select{padding:9px 6px;font-size:13px;min-width:0}.itemline .grid label{font-size:11px}.stats.has-amount{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-<div class="brand">馅多多手工水饺</div>
-<div class="sub">门店订单管理 · 两部手机实时同步</div>
-</header>
+<header><div class="brand">馅多多手工水饺</div><div class="sub">门店订单管理 · 两部手机实时同步</div></header>
 
 <section class="card" id="loginCard">
 <h2>店铺登录</h2>
@@ -107,10 +61,11 @@ button:disabled{opacity:.55}
 <button class="secondary smallbtn" id="logoutBtn">退出</button>
 </div>
 </div>
-<div class="stats" style="margin-top:14px">
+<div class="stats" id="todayStats" style="margin-top:14px">
 <div class="stat"><b id="totalCount">0</b><span>订单总数</span></div>
 <div class="stat"><b id="unpaidCount">0</b><span>未结算</span></div>
 <div class="stat"><b id="paidCount">0</b><span>已结算</span></div>
+<div class="stat operator-only"><b id="totalAmount">¥0</b><span>总金额</span></div>
 </div>
 </section>
 
@@ -119,13 +74,12 @@ button:disabled{opacity:.55}
 <div>
 <label for="tableNo">桌号</label>
 <select id="tableNo">
-<option value="">请选择桌号</option>
+<option selected>暂不确定</option>
 <option>1号桌</option>
 <option>2号桌</option>
 <option>3号桌</option>
 <option>4号桌</option>
 <option>5号桌</option>
-<option>暂不确定</option>
 </select>
 </div>
 
@@ -144,13 +98,6 @@ button:disabled{opacity:.55}
 <label for="drinkPrice">酒水（元）</label>
 <input id="drinkPrice" type="number" min="0" step="0.5" inputmode="decimal" placeholder="0">
 </div>
-<div>
-<label for="paid">结算状态</label>
-<select id="paid">
-<option value="false">未结算</option>
-<option value="true">已结算</option>
-</select>
-</div>
 </div>
 
 <div class="summaryline"><span>饺子小计</span><b id="foodSubtotal">¥0</b></div>
@@ -163,7 +110,7 @@ button:disabled{opacity:.55}
 
 <section class="card operator-only" id="statsCard">
 <div class="row">
-<h2 style="margin:0">今日经营统计</h2>
+<h2 style="margin:0">今日经营统计 <span id="statsDate" style="font-size:13px;color:var(--muted);font-weight:500"></span></h2>
 <button class="secondary smallbtn" id="exportBtn">导出数据</button>
 </div>
 <h2 style="font-size:14px;margin:16px 0 8px">按时间段统计订单数量</h2>
@@ -200,6 +147,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const prices={
+"暂不确定":{"小份":12,"中份":12,"大份":12},
 "韭菜鸡蛋":{"小份":10,"中份":12,"大份":14},
 "韭菜猪肉":{"小份":10,"中份":12,"大份":14},
 "白菜猪肉":{"小份":10,"中份":12,"大份":14},
@@ -227,7 +175,21 @@ return orders.filter(o=>new Date(o.created_at)>=new Date(todayStart()));
 
 function normalizedItems(o){
 if(Array.isArray(o.items)&&o.items.length)return o.items;
-return [{type:o.dumpling_type||"韭菜鸡蛋",portion:o.portion||"中份",qty:1}];
+return [{type:o.dumpling_type||"韭菜鸡蛋",portion:o.portion||"中份",qty:1,served:false}];
+}
+
+function isServed(o){
+const a=normalizedItems(o);
+return a.length>0&&a.every(i=>i.served===true);
+}
+
+function sortedOrders(list){
+return [...list].sort((a,b)=>{
+const sa=isServed(a)?1:0;
+const sb=isServed(b)?1:0;
+if(sa!==sb)return sa-sb;
+return new Date(a.created_at)-new Date(b.created_at);
+});
 }
 
 function calc(o){
@@ -249,7 +211,7 @@ orders=data||[];
 render();
 }
 
-function addItemRow(item={type:"韭菜鸡蛋",portion:"中份",qty:1}){
+function addItemRow(item={type:"暂不确定",portion:"中份",qty:1}){
 const id=++itemSeq;
 const box=document.createElement("div");
 box.className="itemline";
@@ -309,6 +271,7 @@ qty:Math.max(1,parseInt(box.querySelector(".itemQty").value)||1)
 
 function updateFormTotal(){
 let food=0;
+
 document.querySelectorAll(".itemline").forEach(box=>{
 const t=box.querySelector(".itemType").value;
 const p=box.querySelector(".itemPortion").value;
@@ -319,6 +282,7 @@ box.querySelector(".itemPrice").textContent=`${p} ${q}份：${priceOf(t,p)} × $
 });
 
 const extra=Math.max(0,Number($("sidePrice").value)||0)+Math.max(0,Number($("drinkPrice").value)||0);
+
 $("foodSubtotal").textContent="¥"+food;
 $("extrasSubtotal").textContent="¥"+extra;
 $("formTotal").textContent="合计：¥"+(food+extra);
@@ -326,12 +290,11 @@ $("formTotal").textContent="合计：¥"+(food+extra);
 
 function resetForm(){
 editingId=null;
-$("tableNo").value="";
+$("tableNo").value="暂不确定";
 $("itemLines").innerHTML="";
 addItemRow();
 $("sidePrice").value="";
 $("drinkPrice").value="";
-$("paid").value="false";
 $("formTitle").textContent="添加订单";
 $("saveBtn").textContent="添加订单";
 $("cancelEditBtn").classList.add("hidden");
@@ -344,42 +307,62 @@ const list=todayOrders();
 $("totalCount").textContent=list.length;
 $("paidCount").textContent=list.filter(o=>o.paid).length;
 $("unpaidCount").textContent=list.filter(o=>!o.paid).length;
+$("totalAmount").textContent="¥"+list.reduce((sum,o)=>sum+calc(o),0);
 
-const shown=list.filter(o=>
+$("statsDate").textContent=new Date().toLocaleDateString("zh-CN",{
+year:"numeric",month:"2-digit",day:"2-digit"
+});
+
+$("todayStats").classList.toggle("has-amount",mode==="operator");
+
+let visible=list;
+
+if(mode==="display"){
+visible=visible.filter(o=>!(isServed(o)&&o.paid));
+}
+
+visible=sortedOrders(visible);
+
+const shown=visible.filter(o=>
 filter==="all"||(filter==="paid"?o.paid:!o.paid)
-).sort((a,b)=>
-Number(!!a.paid)-Number(!!b.paid)||
-new Date(b.created_at)-new Date(a.created_at)
 );
 
 $("orders").innerHTML=shown.length?shown.map(o=>{
 const items=normalizedItems(o);
-const formula=items.map(i=>
-`<span class="order-item">${esc(i.type)} · ${esc(i.portion)} · ${Number(i.qty)||1}份</span>`
-).join("");
+
+const lines=items.map(i=>`
+<div>${esc(i.type)}-${esc(i.portion)}-${Number(i.qty)||1}份（${priceOf(i.type,i.portion)}）</div>
+`).join("");
 
 const extras=(Number(o.side_dish_price||0)||Number(o.drink_price||0))
-?`<div class="details">小菜：${Number(o.side_dish_price||0)}元　酒水：${Number(o.drink_price||0)}元</div>`
+?`<div>小菜：${Number(o.side_dish_price||0)}元　酒水：${Number(o.drink_price||0)}元</div>`
 :"";
+
+const served=isServed(o);
 
 return `
 <article class="order">
-<div class="order-top">
-<div class="order-items">${formula}</div>
-<span class="tag ${o.paid?"paid":""}">${o.paid?"已结算":"未结算"}</span>
+<div class="details" style="margin:0;font-weight:600">
+${lines}${extras}
 </div>
-${extras}
-<div class="order-bottom">
+
+<div class="order-meta">
 <b class="order-total">合计：¥${calc(o)}</b>
 <span class="order-time">${new Date(o.created_at).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})}</span>
+<span class="tag served-tag ${served?"served":""}">${served?"已上桌":"未上桌"}</span>
+<span class="paid-label">${o.paid?"已结算":"未结算"}</span>
 </div>
+
 <div class="table" style="margin-top:8px">${esc(o.table_no||"暂不确定")}</div>
+
 ${mode==="operator"?`
 <div class="actions">
+<button class="secondary" data-action="served" data-id="${o.id}">${served?"改为未上桌":"标记已上桌"}</button>
 <button class="secondary" data-action="toggle" data-id="${o.id}">${o.paid?"改为未结算":"标记已结算"}</button>
 <button class="secondary" data-action="edit" data-id="${o.id}">修改</button>
 <button class="danger" data-action="delete" data-id="${o.id}">删除</button>
-</div>`:""}
+</div>
+`:""}
 </article>`;
 }).join(""):'<div class="empty">暂无今日订单</div>';
 
@@ -406,15 +389,19 @@ name,
 list.filter(o=>{
 const d=new Date(o.created_at);
 const m=d.getHours()*60+d.getMinutes();
-return a<0?!(m>=660&&m<780)&&!(m>=1050&&m<1440):m>=a&&m<b;
+return a<0?!(m>=660&&m<780)&&!(m>=1050):m>=a&&m<b;
 }).length
 ]);
 
 const max=Math.max(1,...counts.map(x=>x[1]));
 
-$("timeStats").innerHTML=counts.map(([n,c])=>
-`<div class="chartrow"><span>${n}</span><div class="barbg"><div class="bar" style="width:${c/max*100}%"></div></div><b>${c}</b></div>`
-).join("");
+$("timeStats").innerHTML=counts.map(([n,c])=>`
+<div class="chartrow">
+<span>${n}</span>
+<div class="barbg"><div class="bar" style="width:${c/max*100}%"></div></div>
+<b>${c}</b>
+</div>
+`).join("");
 
 const totals=types.map(t=>[
 t,
@@ -423,19 +410,25 @@ list.reduce((s,o)=>s+normalizedItems(o).filter(i=>i.type===t).reduce((n,i)=>n+(N
 
 const sum=totals.reduce((s,x)=>s+x[1],0);
 
-$("typeStats").innerHTML=totals.map(([t,c])=>
-`<div class="chartrow"><span>${t}</span><div class="typebar"><i style="width:${sum?c/sum*100:0}%"></i></div><b>${c}份</b></div>`
-).join("")+`<div class="muted">总计 ${sum} 份</div>`;
+$("typeStats").innerHTML=totals.map(([t,c])=>`
+<div class="chartrow">
+<span>${t}</span>
+<div class="typebar"><i style="width:${sum?c/sum*100:0}%"></i></div>
+<b>${c}份</b>
+</div>
+`).join("")+`<div class="muted">总计 ${sum} 份</div>`;
 }
 
 function setMode(m){
 mode=m;
-try{localStorage.setItem("xianduoduo_mode",m)}catch(e){}
+filter="all";
 $("modeCard").classList.add("hidden");
 $("workspace").classList.remove("hidden");
+
 document.querySelectorAll(".operator-only").forEach(el=>
 el.classList.toggle("hidden",m!=="operator")
 );
+
 render();
 }
 
@@ -460,6 +453,7 @@ if(!table_no){
 status("appStatus","请先选择桌号。");
 return;
 }
+
 if(!items.length){
 status("appStatus","请至少添加一种饺子。");
 return;
@@ -469,13 +463,17 @@ const side=Math.max(0,Number($("sidePrice").value)||0);
 const drink=Math.max(0,Number($("drinkPrice").value)||0);
 const food=items.reduce((s,i)=>s+priceOf(i.type,i.portion)*i.qty,0);
 
+const oldOrder=editingId?orders.find(o=>Number(o.id)===Number(editingId)):null;
+const served=oldOrder?isServed(oldOrder):false;
+const savedItems=items.map(i=>({...i,served}));
+
 const payload={
 table_no,
-items,
+items:savedItems,
 side_dish_price:side,
 drink_price:drink,
 total_amount:food+side+drink,
-paid:$("paid").value==="true",
+paid:oldOrder?!!oldOrder.paid:false,
 dumpling_type:items.map(i=>i.type).join("、"),
 portion:items.map(i=>i.portion).join("、")
 };
@@ -489,7 +487,7 @@ const result=editingId
 $("saveBtn").disabled=false;
 
 if(result.error){
-status("appStatus","保存失败："+result.error.message+"。请检查数据库升级是否成功。");
+status("appStatus","保存失败："+result.error.message+"。请先执行配套SQL升级数据库。");
 return;
 }
 
@@ -517,7 +515,6 @@ $("itemLines").innerHTML="";
 normalizedItems(o).forEach(addItemRow);
 $("sidePrice").value=o.side_dish_price||0;
 $("drinkPrice").value=o.drink_price||0;
-$("paid").value=String(!!o.paid);
 $("formTitle").textContent="修改订单";
 $("saveBtn").textContent="保存修改";
 $("cancelEditBtn").classList.remove("hidden");
@@ -528,6 +525,12 @@ return;
 
 if(b.dataset.action==="toggle"){
 result=await db.from("orders").update({paid:!o.paid}).eq("id",id);
+}
+
+if(b.dataset.action==="served"){
+const next=!isServed(o);
+const items=normalizedItems(o).map(i=>({...i,served:next}));
+result=await db.from("orders").update({items}).eq("id",id);
 }
 
 if(b.dataset.action==="delete"){
@@ -543,12 +546,12 @@ await loadOrders();
 }
 };
 
-document.querySelectorAll(".filters button").forEach(b=>{
+document.querySelectorAll(".filters button").forEach(b=>
 b.onclick=()=>{
 filter=b.dataset.filter;
 render();
-};
-});
+}
+);
 
 $("clearBtn").onclick=async()=>{
 const list=todayOrders();
@@ -574,16 +577,10 @@ await loadOrders();
 
 $("exportBtn").onclick=()=>{
 const list=todayOrders();
-
-const rows=[[
-"桌号","饺子种类","规格","数量","饺子金额",
-"时间","小菜金额","酒水金额","订单合计","结算状态"
-]];
-
+const rows=[["桌号","饺子种类","规格","数量","时间","小菜金额","酒水金额","订单合计","上桌状态","结算状态"]];
 const summary={};
-let grandTotal=0;
 
-const bucketName=date=>{
+const bucketName=(date)=>{
 const m=date.getHours()*60+date.getMinutes();
 if(m>=660&&m<690)return "11:00–11:30";
 if(m>=690&&m<720)return "11:30–12:00";
@@ -595,30 +592,24 @@ return "其它时间";
 };
 
 list.forEach(o=>{
-grandTotal+=calc(o);
-
 normalizedItems(o).forEach(i=>{
 const qty=Number(i.qty)||1;
 const period=bucketName(new Date(o.created_at));
-const dumplingAmount=priceOf(i.type,i.portion)*qty;
 
 rows.push([
 o.table_no,
 i.type,
 i.portion,
 qty,
-dumplingAmount.toFixed(2),
 new Date(o.created_at).toLocaleString("zh-CN"),
 o.side_dish_price||0,
 o.drink_price||0,
-calc(o).toFixed(2),
+calc(o),
+isServed(o)?"已上桌":"未上桌",
 o.paid?"已结算":"未结算"
 ]);
 
-if(!summary[i.type]){
-summary[i.type]={total:0,periods:{}};
-}
-
+if(!summary[i.type])summary[i.type]={total:0,periods:{}};
 summary[i.type].total+=qty;
 summary[i.type].periods[period]=(summary[i.type].periods[period]||0)+qty;
 });
@@ -631,9 +622,6 @@ Object.entries(summary).forEach(([t,v])=>{
 const top=Object.entries(v.periods).sort((a,b)=>b[1]-a[1])[0];
 rows.push([t,v.total,top?`${top[0]}（${top[1]}份）`:"暂无数据"]);
 });
-
-rows.push([]);
-rows.push(["今日总金额",grandTotal.toFixed(2)+"元"]);
 
 const csv="\ufeff"+rows.map(r=>
 r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")
@@ -659,25 +647,16 @@ channel=null;
 return;
 }
 
+$("modeCard").classList.remove("hidden");
+$("workspace").classList.add("hidden");
+mode=null;
+
 await loadOrders();
 
 if(!channel){
 channel=db.channel("orders-live")
 .on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>loadOrders())
 .subscribe();
-}
-
-let savedMode=null;
-try{
-savedMode=localStorage.getItem("xianduoduo_mode");
-}catch(e){}
-
-if(savedMode==="operator"||savedMode==="display"){
-setMode(savedMode);
-}else{
-$("modeCard").classList.remove("hidden");
-$("workspace").classList.add("hidden");
-mode=null;
 }
 }
 
