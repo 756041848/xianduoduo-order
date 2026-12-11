@@ -33,7 +33,10 @@ button:disabled{opacity:.55}
 .filters button{padding:9px 13px;background:#eeeae1;color:var(--ink)}
 .filters button.active{background:var(--accent);color:white}
 .order{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:10px}
+.order-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .table{font-size:19px;font-weight:800}
+.tag{font-size:12px;border-radius:20px;padding:5px 9px;background:#f5eee8;color:var(--accent);white-space:nowrap}
+.tag.paid{background:#e8f3ec;color:var(--green)}
 .details{font-size:19px;font-weight:800;color:var(--ink);margin:0;line-height:1.65}
 .food-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .food-name{font-size:19px;font-weight:800;line-height:1.5;min-width:0}
@@ -121,7 +124,6 @@ button:disabled{opacity:.55}
 
 <section class="card operator-only" id="formCard">
 <h2 id="formTitle">添加订单</h2>
-
 <div>
 <label for="tableNo">桌号</label>
 <select id="tableNo">
@@ -138,7 +140,6 @@ button:disabled{opacity:.55}
 <h2 style="margin:0;font-size:15px">饺子品种和份量</h2>
 <button class="secondary smallbtn" id="addItemBtn">＋ 添加品种</button>
 </div>
-
 <div id="itemLines"></div>
 
 <div class="grid" style="margin-top:13px">
@@ -155,7 +156,6 @@ button:disabled{opacity:.55}
 <div class="summaryline"><span>饺子小计</span><b id="foodSubtotal">¥0</b></div>
 <div class="summaryline"><span>小菜 + 酒水</span><b id="extrasSubtotal">¥0</b></div>
 <div class="total" id="formTotal">合计：¥0</div>
-
 <button class="primary full" id="saveBtn">添加订单</button>
 <button class="secondary full hidden" id="cancelEditBtn">取消修改</button>
 <div class="status" id="appStatus"></div>
@@ -293,7 +293,7 @@ box.innerHTML=`
 <div>
 <label>数量</label>
 <div class="qty-options">
-${[1,2,3,4,5].map(n=>`<button type="button" class="qty-btn ${Number(item.qty||1)===n?'active':''}" data-qty="${n}">${n}</button>`).join('')}
+${[1,2,3,4,5].map(n=>`<button type="button" class="qty-btn ${Number(item.qty||1)===n?'active':''}" data-qty="${n}">${n}份</button>`).join('')}
 </div>
 </div>
 </div>
@@ -340,6 +340,7 @@ qty:Math.max(1,Math.min(5,Number(box.dataset.qty)||1))
 
 function updateFormTotal(){
 let food=0;
+
 document.querySelectorAll(".itemline").forEach(box=>{
 const t=box.querySelector(".itemType").value;
 const p=box.querySelector(".itemPortion").value;
@@ -374,10 +375,7 @@ const list=todayOrders();
 $("totalCount").textContent=list.length;
 $("paidCount").textContent=list.filter(o=>o.paid).length;
 $("unpaidCount").textContent=list.filter(o=>!o.paid).length;
-
-$("statsDate").textContent=new Date().toLocaleDateString("zh-CN",{
-year:"numeric",month:"2-digit",day:"2-digit"
-});
+$("statsDate").textContent=new Date().toLocaleDateString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit"});
 
 let visible=list;
 
@@ -393,12 +391,11 @@ $("orders").innerHTML=shown.length?shown.map(o=>{
 const items=normalizedItems(o);
 const served=isServed(o);
 
-const lines=items.map((i,index)=>`
+const lines=items.map(i=>`
 <div class="food-row">
 <span class="food-name">${esc(i.type)}-${esc(i.portion)}-${Number(i.qty)||1}份（${priceOf(i.type,i.portion)}）</span>
-${index===0?`<span class="status-tag ${served?"status-green":"status-red"}">${served?"已上桌":"未上桌"}</span>`:""}
-</div>
-`).join("");
+<span class="status-tag ${served?"status-green":"status-red"}">${served?"已上桌":"未上桌"}</span>
+</div>`).join("");
 
 const extras=(Number(o.side_dish_price||0)||Number(o.drink_price||0))?
 `<div style="font-size:13px;color:var(--muted);margin-top:4px">小菜：${Number(o.side_dish_price||0)}元　酒水：${Number(o.drink_price||0)}元</div>`:"";
@@ -406,12 +403,15 @@ const extras=(Number(o.side_dish_price||0)||Number(o.drink_price||0))?
 return `
 <article class="order">
 <div class="details">${lines}${extras}</div>
-<div class="table" style="margin-top:7px">${esc(o.table_no||"暂不确定")}</div>
+
 <div class="order-meta">
 <b class="order-total">合计：¥${calc(o)}</b>
 <span class="order-time">${new Date(o.created_at).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit"})}</span>
 <span class="status-tag ${o.paid?"status-green":"status-red"}">${o.paid?"已结算":"未结算"}</span>
 </div>
+
+<div class="table" style="margin-top:7px">${esc(o.table_no||"暂不确定")}</div>
+
 ${mode==="operator"?`
 <div class="actions">
 <button class="secondary" data-action="served" data-id="${o.id}">${served?"改为未上桌":"标记已上桌"}</button>
@@ -594,11 +594,9 @@ await loadOrders();
 }
 };
 
-document.querySelectorAll(".filters button").forEach(b=>{
-b.onclick=()=>{
+document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{
 filter=b.dataset.filter;
 render();
-};
 });
 
 $("clearBtn").onclick=async()=>{
@@ -639,7 +637,8 @@ if(m>=1080)return "18:00以后";
 return "其它时间";
 };
 
-list.forEach(o=>normalizedItems(o).forEach(i=>{
+list.forEach(o=>{
+normalizedItems(o).forEach(i=>{
 const qty=Number(i.qty)||1;
 const period=bucketName(new Date(o.created_at));
 
@@ -656,10 +655,14 @@ isServed(o)?"已上桌":"未上桌",
 o.paid?"已结算":"未结算"
 ]);
 
-if(!summary[i.type])summary[i.type]={total:0,periods:{}};
+if(!summary[i.type]){
+summary[i.type]={total:0,periods:{}};
+}
+
 summary[i.type].total+=qty;
 summary[i.type].periods[period]=(summary[i.type].periods[period]||0)+qty;
-}));
+});
+});
 
 rows.push([]);
 rows.push(["品种汇总","总份数","集中时间段"]);
@@ -670,7 +673,6 @@ rows.push([t,v.total,top?`${top[0]}（${top[1]}份）`:"暂无数据"]);
 });
 
 const csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
-
 const a=document.createElement("a");
 const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
 a.href=url;
