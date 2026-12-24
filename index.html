@@ -76,7 +76,19 @@ const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g
 const prices={"暂不确定":{"小份":12,"中份":12,"大份":12},"韭菜鸡蛋":{"小份":10,"中份":12,"大份":14},"韭菜猪肉":{"小份":10,"中份":12,"大份":14},"白菜猪肉":{"小份":10,"中份":12,"大份":14},"萝卜猪肉":{"小份":10,"中份":12,"大份":14},"猪肉大葱":{"小份":12,"中份":15,"大份":18},"鲜肉馄炖":{"小份":6,"大份":8}};
 let types=Object.keys(prices),catalog=[],orders=[],filter="all",editingId=null,channel=null,mode=null,itemSeq=0,historyPage=0,historyDateFilter="",sortingCatalog=false;const HISTORY_PAGE_SIZE=5;
 const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.toISOString()};
-function priceOf(type,portion){return Number(prices[type]?.[portion]??0)}
+function normalizePrices(raw){
+ let source=raw||{};
+ if(typeof source==="string"){try{source=JSON.parse(source)}catch{source={}}}
+ const pick=(...keys)=>{for(const k of keys){if(source[k]!==undefined&&source[k]!==null&&source[k]!=="")return Number(source[k])}return undefined};
+ const out={};
+ const small=pick("小份","small","small_price","smallPrice"),medium=pick("中份","medium","medium_price","mediumPrice"),large=pick("大份","large","large_price","largePrice");
+ if(small!==undefined&&Number.isFinite(small))out["小份"]=small;
+ if(medium!==undefined&&Number.isFinite(medium))out["中份"]=medium;
+ if(large!==undefined&&Number.isFinite(large))out["大份"]=large;
+ return out;
+}
+function priceOf(type,portion){const value=prices[type]?.[portion];return value===undefined||value===null||value===""?0:Number(value)||0}
+function priceLabel(type){const p=prices[type]||{};return ["小份","中份","大份"].filter(k=>p[k]!==undefined).map(k=>`${k}¥${p[k]}`).join("/")}
 function todayOrders(){return orders.filter(o=>new Date(o.created_at)>=new Date(todayStart()))}
 function normalizedItems(o){if(Array.isArray(o.items)&&o.items.length)return o.items;return [{type:o.dumpling_type||"韭菜鸡蛋",portion:o.portion||"中份",qty:1,served:false}]}
 function isServed(o){const a=normalizedItems(o);return a.length>0&&a.every(i=>i.served===true)}
@@ -85,13 +97,38 @@ function sortedOrders(list){return [...list].sort((a,b)=>{const ga=orderGroup(a)
 function calc(o){if(o.total_amount!==null&&o.total_amount!==undefined)return Number(o.total_amount)||0;const food=normalizedItems(o).reduce((s,i)=>s+(Number(i.unit_price??priceOf(i.type,i.portion)))*(Number(i.qty)||1),0);return food+Number(o.side_dish_price||0)+Number(o.drink_price||0)}
 function status(id,msg){$(id).textContent=msg}
 async function loadOrders(){let all=[],from=0;while(true){const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).range(from,from+999);if(error){status("appStatus","读取失败："+error.message);return}all=all.concat(data||[]);if(!data||data.length<1000)break;from+=1000}orders=all;render();if(!$("adminPage").classList.contains("hidden")){renderHistory();renderMonthlyStats()}}
-async function loadCatalog(){const {data,error}=await db.from("dumpling_types").select("*").order("sort_order",{ascending:true}).order("name",{ascending:true});if(error){status("catalogStatus","读取品种失败："+error.message+"。请确认已执行配套SQL。");catalog=[];return}catalog=data||[];const active=catalog.filter(x=>x.active);if(active.length){types=active.map(x=>x.name);for(const x of active)prices[x]=x.prices||{};}renderCatalog()}
+async function loadCatalog(){
+ const {data,error}=await db.from("dumpling_types").select("*").order("sort_order",{ascending:true}).order("name",{ascending:true});
+ if(error){status("catalogStatus","读取品种失败："+error.message+"。请检查品种表读取权限。");catalog=[];return}
+ catalog=(data||[]).sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
+ const active=catalog.filter(x=>x.active!==false);
+ if(active.length){
+  types=active.map(x=>x.name);
+  active.forEach(x=>{prices[x]=normalizePrices(x.prices)});
+ }else{types=Object.keys(prices)}
+ renderCatalog();
+ refreshItemRows();
+ if($("adminPage")&&!$("adminPage").classList.contains("hidden"))renderMonthlyStats();
+}
 function addItemRow(item={type:"暂不确定",portion:"中份",qty:1}){const id=++itemSeq,box=document.createElement("div");box.className="itemline";box.dataset.item=id;
-const typeOptions=types.map(t=>`<option ${t===item.type?"selected":""}>${t}</option>`).join("");
+ const selectedType=types.includes(item.type)?item.type:(types[0]||item.type);
+ const typeOptions=types.map(t=>`<option value="${esc(t)}" ${t===selectedType?"selected":""}>${esc(t)}${priceLabel(t)?`（${esc(priceLabel(t))}）`:""}</option>`).join("");
 box.innerHTML=`<div class="itemhead"><button type="button" class="danger smallbtn removeItem">删除此项</button></div><div class="grid"><div><label>饺子品种</label><select class="itemType">${typeOptions}</select></div><div><label>规格</label><select class="itemPortion"></select></div><div><label>数量</label><select class="itemQty">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(item.qty||1)===n?'selected':''}>${n}份</option>`).join('')}</select></div></div><div class="money itemPrice"></div>`;
 $("itemLines").appendChild(box);const type=box.querySelector(".itemType"),portion=box.querySelector(".itemPortion");
-function syncPortions(selected){portion.innerHTML=Object.keys(prices[type.value]||{}).map(p=>`<option ${p===(selected||"中份")?"selected":""}>${p}</option>`).join("");updateFormTotal()}
+function syncPortions(selected){const available=Object.keys(prices[type.value]||{});portion.innerHTML=available.map(p=>`<option value="${esc(p)}" ${p===(selected||"中份")?"selected":""}>${esc(p)}（¥${priceOf(type.value,p)}）</option>`).join("");if(!available.includes(selected))portion.selectedIndex=0;updateFormTotal()}
 type.addEventListener("change",()=>syncPortions());portion.addEventListener("change",updateFormTotal);box.querySelector(".itemQty").addEventListener("change",updateFormTotal);box.querySelector(".removeItem").addEventListener("click",()=>{box.remove();updateFormTotal()});syncPortions(item.portion)
+}
+function refreshItemRows(){
+ document.querySelectorAll("#itemLines .itemline").forEach(box=>{
+  const type=box.querySelector(".itemType"),portion=box.querySelector(".itemPortion");
+  const oldType=type.value,oldPortion=portion.value;
+  type.innerHTML=types.map(t=>`<option value="${esc(t)}" ${t===oldType?"selected":""}>${esc(t)}${priceLabel(t)?`（${esc(priceLabel(t))}）`:""}</option>`).join("");
+  if(!types.includes(oldType))type.selectedIndex=0;
+  const available=Object.keys(prices[type.value]||{});
+  portion.innerHTML=available.map(p=>`<option value="${esc(p)}" ${p===oldPortion?"selected":""}>${esc(p)}（¥${priceOf(type.value,p)}）</option>`).join("");
+  if(!available.includes(oldPortion))portion.selectedIndex=0;
+ });
+ updateFormTotal();
 }
 function readItems(){return [...$("itemLines").querySelectorAll(".itemline")].map(box=>({type:box.querySelector(".itemType").value,portion:box.querySelector(".itemPortion").value,qty:Math.max(1,Math.min(5,Number(box.querySelector(".itemQty").value)||1))}))}
 function updateFormTotal(){let food=0;document.querySelectorAll(".itemline").forEach(box=>{const t=box.querySelector(".itemType").value,p=box.querySelector(".itemPortion").value,q=Math.max(1,Math.min(5,Number(box.querySelector(".itemQty").value)||1)),v=priceOf(t,p)*q;food+=v;box.querySelector(".itemPrice").textContent=`${p} ${q}份：${priceOf(t,p)} × ${q} = ¥${v}`});const extra=Math.max(0,Number($("sidePrice").value)||0)+Math.max(0,Number($("drinkPrice").value)||0);$("foodSubtotal").textContent="¥"+food;$("extrasSubtotal").textContent="¥"+extra;$("formTotal").textContent="合计：¥"+(food+extra)}
@@ -117,7 +154,17 @@ function filteredHistory(){
 }
 function renderHistory(){const list=filteredHistory(),pages=Math.max(1,Math.ceil(list.length/HISTORY_PAGE_SIZE));historyPage=Math.min(historyPage,pages-1);const part=list.slice(historyPage*HISTORY_PAGE_SIZE,(historyPage+1)*HISTORY_PAGE_SIZE);$("historyPageLabel").textContent=`第${historyPage+1}/${pages}页 · 共${list.length}条`;$("historyPrev").disabled=historyPage===0;$("historyNext").disabled=historyPage>=pages-1;$("historyOrders").innerHTML=part.length?part.map(o=>{const lines=normalizedItems(o).map(i=>`${esc(i.type)}-${esc(i.portion)}-${Number(i.qty)||1}份（¥${Number(i.unit_price??priceOf(i.type,i.portion))}）`).join("<br>");return `<div class="history-item"><div class="row"><b>${esc(o.table_no||"暂不确定")} · 合计 ¥${calc(o)}</b><span class="muted">${new Date(o.created_at).toLocaleString("zh-CN")}</span></div><div style="margin-top:6px;line-height:1.7">${lines}</div><div class="muted">小菜 ¥${Number(o.side_dish_price||0)} · 酒水/零食 ¥${Number(o.drink_price||0)} · ${isServed(o)?"已上桌":"未上桌"} · ${o.paid?"已结算":"未结算"}</div></div>`}).join(""):'<div class="empty">所选日期暂无订单</div>'}
 
-function renderMonthlyStats(){const value=$("monthPicker").value||new Date().toISOString().slice(0,7);const [y,m]=value.split("-").map(Number);const list=orders.filter(o=>{const d=new Date(o.created_at);return d.getFullYear()===y&&d.getMonth()+1===m});const portions=list.reduce((n,o)=>n+normalizedItems(o).reduce((a,i)=>a+(Number(i.qty)||1),0),0),revenue=list.reduce((n,o)=>n+calc(o),0);$("monthOrderCount").textContent=list.length;$("monthPortions").textContent=portions;$("monthRevenue").textContent="¥"+revenue.toFixed(2).replace(/\.00$/,"");const map={};list.forEach(o=>normalizedItems(o).forEach(i=>map[i.type]=(map[i.type]||0)+(Number(i.qty)||1)));const rows=Object.entries(map).sort((a,b)=>b[1]-a[1]);$("monthTypeStats").innerHTML=rows.length?rows.map(([name,count])=>`<div class="chartrow"><span>${esc(name)}</span><div class="typebar"><i style="width:${portions?count/portions*100:0}%"></i></div><b>${count}份</b></div>`).join(""):'<div class="muted">本月暂无订单</div>'}
+function renderMonthlyStats(){
+ const value=$("monthPicker").value||new Date().toISOString().slice(0,7);const [y,m]=value.split("-").map(Number);
+ const list=orders.filter(o=>{const d=new Date(o.created_at);return d.getFullYear()===y&&d.getMonth()+1===m});
+ const portions=list.reduce((n,o)=>n+normalizedItems(o).reduce((a,i)=>a+(Number(i.qty)||1),0),0),revenue=list.reduce((n,o)=>n+calc(o),0);
+ $("monthOrderCount").textContent=list.length;$("monthPortions").textContent=portions;$("monthRevenue").textContent="¥"+revenue.toFixed(2).replace(/\.00$/,"");
+ const counts={};list.forEach(o=>normalizedItems(o).forEach(i=>counts[i.type]=(counts[i.type]||0)+(Number(i.qty)||1)));
+ const catalogNames=catalog.map(x=>x.name);const rows=catalog.map(x=>[x.name,counts[x.name]||0]);
+ const unknown=Object.entries(counts).filter(([name])=>!catalogNames.includes(name)).sort((a,b)=>b[1]-a[1]);
+ const allRows=rows.concat(unknown);
+ $("monthTypeStats").innerHTML=allRows.length?allRows.map(([name,count])=>`<div class="chartrow"><span>${esc(name)}</span><div class="typebar"><i style="width:${portions?count/portions*100:0}%"></i></div><b>${count}份</b></div>`).join(""):'<div class="muted">后台尚未添加饺子品种</div>';
+}
 
 function renderCatalog(){const host=$("catalogList");if(!host)return;host.innerHTML=catalog.map(x=>{const p=x.prices||{};return `<div class="admin-item" data-catalog-id="${x.id}"><div class="row"><b>${esc(x.name)}</b><div style="display:flex;align-items:center;gap:8px"><span class="muted">${x.active?"使用中":"已停用"}</span><div class="sort-actions"><button class="secondary" data-cat-action="up" title="上移">↑</button><button class="secondary" data-cat-action="down" title="下移">↓</button></div></div></div><div class="grid" style="margin-top:8px"><div><label>小份</label><input class="edit-small" type="number" min="0" step="0.5" value="${p["小份"]??""}"></div><div><label>中份</label><input class="edit-medium" type="number" min="0" step="0.5" value="${p["中份"]??""}"></div><div><label>大份</label><input class="edit-large" type="number" min="0" step="0.5" value="${p["大份"]??""}"></div></div><div class="actions"><button class="secondary" data-cat-action="save">保存价格</button><button class="secondary" data-cat-action="toggle">${x.active?"停用":"恢复使用"}</button></div></div>`}).join("")||'<div class="empty">暂无品种</div>'}
 async function persistCatalogOrder(reordered){
@@ -171,7 +218,7 @@ document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{filter=b.
 $("clearBtn").onclick=async()=>{const list=todayOrders();if(!list.length){alert("当前没有今日订单。");return}if(!confirm(`确定清空今日 ${list.length} 条订单吗？此操作无法恢复！`))return;const ids=list.map(o=>o.id);const {error}=await db.from("orders").delete().in("id",ids);if(error)status("appStatus","清空失败："+error.message);else{resetForm();status("appStatus","今日订单已清空。");await loadOrders()}};
 $("exportBtn").onclick=()=>{const list=todayOrders(),rows=[["桌号","饺子种类","规格","数量","时间","小菜金额","酒水金额","订单合计","上桌状态","结算状态"]];const summary={};const bucketName=(date)=>{const m=date.getHours()*60+date.getMinutes();if(m>=660&&m<690)return "11:00–11:30";if(m>=690&&m<720)return "11:30–12:00";if(m>=720&&m<750)return "12:00–12:30";if(m>=750&&m<780)return "12:30–13:00";if(m>=1050&&m<1080)return "17:30–18:00";if(m>=1080)return "18:00以后";return "其它时间"};list.forEach(o=>normalizedItems(o).forEach(i=>{const qty=Number(i.qty)||1,period=bucketName(new Date(o.created_at));rows.push([o.table_no,i.type,i.portion,qty,new Date(o.created_at).toLocaleString("zh-CN"),o.side_dish_price||0,o.drink_price||0,calc(o),isServed(o)?"已上桌":"未上桌",o.paid?"已结算":"未结算"]);if(!summary[i.type])summary[i.type]={total:0,periods:{}};summary[i.type].total+=qty;summary[i.type].periods[period]=(summary[i.type].periods[period]||0)+qty}));rows.push([]);rows.push(["品种汇总","总份数","集中时间段"]);Object.entries(summary).forEach(([t,v])=>{const top=Object.entries(v.periods).sort((a,b)=>b[1]-a[1])[0];rows.push([t,v.total,top?`${top[0]}（${top[1]}份）`:"暂无数据"])});const csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download=`馅多多今日订单_${new Date().toLocaleDateString("zh-CN").replaceAll("/","-")}.csv`;a.click();URL.revokeObjectURL(url)};
 $("historyExport").onclick=()=>{const list=filteredHistory(),rows=[["下单时间","桌号","饺子品种","规格","份数","饺子金额","小菜金额","酒水/零食金额","订单合计","上桌状态","结算状态"]];list.forEach(o=>normalizedItems(o).forEach(i=>{const qty=Number(i.qty)||1,unit=Number(i.unit_price??priceOf(i.type,i.portion));rows.push([new Date(o.created_at).toLocaleString("zh-CN"),o.table_no||"暂不确定",i.type,i.portion,qty,unit*qty,o.side_dish_price||0,o.drink_price||0,calc(o),isServed(o)?"已上桌":"未上桌",o.paid?"已结算":"未结算"])}));const csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download=`馅多多历史订单_${historyDateFilter||"全部"}.csv`;a.click();URL.revokeObjectURL(url);status("historyStatus",`已导出${list.length}条订单。`)};
-let activeUserId=null;async function showApp(session){$("loginCard").classList.toggle("hidden",!!session);$("app").classList.toggle("hidden",!session);if(!session){activeUserId=null;if(channel){await db.removeChannel(channel);channel=null}return}if(activeUserId===session.user.id&&mode)return;activeUserId=session.user.id;await loadOrders();const savedMode=localStorage.getItem("xianduoduo_mode");if(savedMode==="operator"){await loadCatalog();setMode(savedMode)}else if(savedMode==="display")setMode(savedMode);else{$("modeCard").classList.remove("hidden");$("workspace").classList.add("hidden");mode=null}if(!channel)channel=db.channel("orders-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>loadOrders()).subscribe()}
+let activeUserId=null;async function showApp(session){$("loginCard").classList.toggle("hidden",!!session);$("app").classList.toggle("hidden",!session);if(!session){activeUserId=null;if(channel){await db.removeChannel(channel);channel=null}return}if(activeUserId===session.user.id&&mode)return;activeUserId=session.user.id;await loadOrders();const savedMode=localStorage.getItem("xianduoduo_mode");if(savedMode==="operator"){await loadCatalog();setMode(savedMode)}else if(savedMode==="display")setMode(savedMode);else{$("modeCard").classList.remove("hidden");$("workspace").classList.add("hidden");mode=null}if(!channel)channel=db.channel("orders-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>loadOrders()).on("postgres_changes",{event:"*",schema:"public",table:"dumpling_types"},()=>loadCatalog()).subscribe()}
 $("loginBtn").onclick=async()=>{status("loginStatus","正在登录…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){status("loginStatus","登录失败："+error.message);return}status("loginStatus","登录成功。");await showApp(data.session)};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();resetForm()};db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>showApp(session),0)});db.auth.getSession().then(({data})=>showApp(data.session));resetForm();
 })();
