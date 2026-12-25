@@ -40,7 +40,7 @@ button:disabled{opacity:.55}.primary{background:var(--accent);color:#fff}.second
 <section class="card" id="modeCard"><h2>选择使用端</h2><div class="grid"><button class="primary" id="operatorMode">操作端</button><button class="secondary" id="displayMode">展示端</button></div><div class="muted" style="margin-top:9px">操作端用于录入和管理订单；展示端只显示今日订单。</div></section>
 <div id="workspace" class="hidden"><div id="mainPage">
 <section class="card"><div class="row"><h2 style="margin:0">今日订单</h2><div style="display:flex;gap:7px"><button class="secondary smallbtn" id="adminOpenBtn">后台管理</button><button class="secondary smallbtn" id="switchMode">切换端</button><button class="secondary smallbtn" id="logoutBtn">退出</button></div></div>
-<div class="stats" id="todayStats" style="margin-top:14px"><div class="stat"><b id="totalCount">0</b><span>订单总数</span></div><div class="stat"><b id="unpaidCount">0</b><span>未结算</span></div><div class="stat"><b id="paidCount">0</b><span>已结算</span></div><div class="stat"><b id="todayPortions">0</b><span>饺子份数</span></div></div></section>
+<div class="stats" id="todayStats" style="margin-top:14px"><div class="stat"><b id="totalCount">0</b><span>订单总数</span></div><div class="stat"><b id="todayPackCount">0</b><span>打包数</span></div><div class="stat"><b id="paidCount">0</b><span>已结算</span></div><div class="stat"><b id="todayPortions">0/0</b><span>饺子/馄炖份数</span></div></div></section>
 <section class="card operator-only" id="formCard">
 <h2 id="formTitle">添加订单</h2>
 <div><label for="tableNo">桌号</label><select id="tableNo"><option selected>暂不确定</option><option>1号桌</option><option>2号桌</option><option>3号桌</option><option>4号桌</option><option>5号桌</option><option>打包</option></select></div>
@@ -65,7 +65,7 @@ button:disabled{opacity:.55}.primary{background:var(--accent);color:#fff}.second
 <div class="muted" style="margin-top:10px">统计按订单创建时间及饺子份数计算。导出文件包含订单明细和品种汇总。</div></section>
 </div><section class="card hidden" id="adminPage"><div class="row"><h2 style="margin:0">后台管理</h2><button class="secondary smallbtn" id="adminBackBtn">返回操作端</button></div>
 <section id="catalogManagement" style="margin-top:10px"><h2>饺子品种管理</h2><div class="muted">修改价格只影响之后新建的订单，不会改变历史订单金额。删除品种后不会出现在新增订单选项中；历史订单记录不受影响。排序后会同步影响操作端的品种顺序。</div><div class="admin-item"><label>品种名称</label><input id="newTypeName" placeholder="例如：香菇猪肉"><div class="grid" style="margin-top:9px"><div><label>小份价格</label><input id="newSmall" type="number" min="0" step="0.5" placeholder="元"></div><div><label>中份价格</label><input id="newMedium" type="number" min="0" step="0.5" placeholder="元"></div><div><label>大份价格</label><input id="newLarge" type="number" min="0" step="0.5" placeholder="元"></div></div><button class="primary full" id="addTypeBtn">添加品种</button><div class="status" id="catalogStatus"></div></div><div id="catalogList"></div></section>
-<section style="margin-top:22px"><h2>每月经营统计</h2><div class="row" style="gap:8px"><label for="monthPicker" style="margin:0">选择月份</label><input id="monthPicker" type="month" style="max-width:190px"></div><div class="stats" style="margin-top:10px"><div class="stat"><b id="monthOrderCount">0</b><span>订单数</span></div><div class="stat"><b id="monthPortions">0</b><span>饺子份数</span></div><div class="stat"><b id="monthRevenue">¥0</b><span>营业额</span></div></div><div id="monthTypeStats" style="margin-top:10px"></div></section>
+<section style="margin-top:22px"><h2>每月经营统计</h2><div class="row" style="gap:8px"><label for="monthPicker" style="margin:0">选择月份</label><input id="monthPicker" type="month" style="max-width:190px"></div><div class="stats" style="margin-top:10px"><div class="stat"><b id="monthOrderCount">0</b><span>订单数</span></div><div class="stat"><b id="monthRevenue">¥0</b><span>营业额</span></div><div class="stat"><b id="monthPortions">0/0</b><span>饺子/馄炖份数</span></div><div class="stat"><b id="monthPackCount">0</b><span>打包数</span></div></div><div id="monthTypeStats" style="margin-top:10px"></div></section>
 <section style="margin-top:22px"><h2>历史订单</h2><div class="muted">默认每页显示5条，按下单时间倒序排列。选择下方日历日期后，会直接显示当天订单。</div><div id="historyOrders"><div class="empty">正在加载…</div></div><div class="pager"><button class="secondary smallbtn" id="historyPrev">上一页</button><span class="muted" id="historyPageLabel">第1页</span><button class="secondary smallbtn" id="historyNext">下一页</button></div><div class="history-tools"><input id="historyDate" type="date" aria-label="选择历史订单日期"><button class="secondary" id="historyDateClear">显示全部日期</button><button class="primary" id="historyExport">导出历史订单</button></div><div class="status" id="historyStatus"></div></section></section></main></div>
 <script>
 (() => {
@@ -91,6 +91,10 @@ function priceOf(type,portion){const value=prices[type]?.[portion];return value=
 function priceLabel(type){const p=prices[type]||{};return ["小份","中份","大份"].filter(k=>p[k]!==undefined).map(k=>`${k}¥${p[k]}`).join("/")}
 function todayOrders(){return orders.filter(o=>new Date(o.created_at)>=new Date(todayStart()))}
 function normalizedItems(o){if(Array.isArray(o.items)&&o.items.length)return o.items;return [{type:o.dumpling_type||"韭菜鸡蛋",portion:o.portion||"中份",qty:1,served:false}]}
+function isWontonType(name){return /馄炖|馄饨|馄顿/.test(String(name||""))}
+function splitServingCounts(list){let dumpling=0,wonton=0;list.forEach(o=>normalizedItems(o).forEach(i=>{const qty=Number(i.qty)||1;if(isWontonType(i.type))wonton+=qty;else dumpling+=qty}));return {dumpling,wonton}}
+function packedOrderCount(list){return list.filter(o=>String(o.table_no||"").trim()==="打包").length}
+function defaultPortionForType(name){return isWontonType(name)?"大份":"中份"}
 function isServed(o){const a=normalizedItems(o);return a.length>0&&a.every(i=>i.served===true)}
 function orderGroup(o){if(!isServed(o))return 0;if(isServed(o)&&!o.paid)return 1;return 2}
 function sortedOrders(list){return [...list].sort((a,b)=>{const ga=orderGroup(a),gb=orderGroup(b);if(ga!==gb)return ga-gb;return new Date(a.created_at)-new Date(b.created_at)})}
@@ -115,8 +119,8 @@ function addItemRow(item={type:"暂不确定",portion:"中份",qty:1}){const id=
  const typeOptions=types.map(t=>`<option value="${esc(t)}" ${t===selectedType?"selected":""}>${esc(t)}</option>`).join("");
 box.innerHTML=`<div class="itemhead"><button type="button" class="danger smallbtn removeItem">删除此项</button></div><div class="grid"><div><label>饺子品种</label><select class="itemType">${typeOptions}</select></div><div><label>规格</label><select class="itemPortion"></select></div><div><label>数量</label><select class="itemQty">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(item.qty||1)===n?'selected':''}>${n}份</option>`).join('')}</select></div></div><div class="money itemPrice"></div>`;
 $("itemLines").appendChild(box);const type=box.querySelector(".itemType"),portion=box.querySelector(".itemPortion");
-function syncPortions(selected){const available=Object.keys(prices[type.value]||{});portion.innerHTML=available.map(p=>`<option value="${esc(p)}" ${p===(selected||"中份")?"selected":""}>${esc(p)}</option>`).join("");if(!available.includes(selected))portion.selectedIndex=0;updateFormTotal()}
-type.addEventListener("change",()=>syncPortions());portion.addEventListener("change",updateFormTotal);box.querySelector(".itemQty").addEventListener("change",updateFormTotal);box.querySelector(".removeItem").addEventListener("click",()=>{box.remove();updateFormTotal()});syncPortions(item.portion)
+function syncPortions(selected){const available=Object.keys(prices[type.value]||{});const preferred=selected||defaultPortionForType(type.value);portion.innerHTML=available.map(p=>`<option value="${esc(p)}" ${p===preferred?"selected":""}>${esc(p)}</option>`).join("");if(!available.includes(preferred))portion.selectedIndex=0;updateFormTotal()}
+type.addEventListener("change",()=>syncPortions(defaultPortionForType(type.value)));portion.addEventListener("change",updateFormTotal);box.querySelector(".itemQty").addEventListener("change",updateFormTotal);box.querySelector(".removeItem").addEventListener("click",()=>{box.remove();updateFormTotal()});syncPortions(item.portion||defaultPortionForType(selectedType))
 }
 function refreshItemRows(){
  document.querySelectorAll("#itemLines .itemline").forEach(box=>{
@@ -126,14 +130,14 @@ function refreshItemRows(){
   if(!types.includes(oldType))type.selectedIndex=0;
   const available=Object.keys(prices[type.value]||{});
   portion.innerHTML=available.map(p=>`<option value="${esc(p)}" ${p===oldPortion?"selected":""}>${esc(p)}</option>`).join("");
-  if(!available.includes(oldPortion))portion.selectedIndex=0;
+  if(!available.includes(oldPortion)){const preferred=defaultPortionForType(type.value);portion.value=available.includes(preferred)?preferred:(available[0]||"");}
  });
  updateFormTotal();
 }
 function readItems(){return [...$("itemLines").querySelectorAll(".itemline")].map(box=>({type:box.querySelector(".itemType").value,portion:box.querySelector(".itemPortion").value,qty:Math.max(1,Math.min(5,Number(box.querySelector(".itemQty").value)||1))}))}
 function updateFormTotal(){let food=0;document.querySelectorAll(".itemline").forEach(box=>{const t=box.querySelector(".itemType").value,p=box.querySelector(".itemPortion").value,q=Math.max(1,Math.min(5,Number(box.querySelector(".itemQty").value)||1)),v=priceOf(t,p)*q;food+=v;box.querySelector(".itemPrice").textContent=`${p} ${q}份：${priceOf(t,p)} × ${q} = ¥${v}`});const extra=Math.max(0,Number($("sidePrice").value)||0)+Math.max(0,Number($("drinkPrice").value)||0);$("foodSubtotal").textContent="¥"+food;$("extrasSubtotal").textContent="¥"+extra;$("formTotal").textContent="合计：¥"+(food+extra)}
 function resetForm(){editingId=null;$("tableNo").value="暂不确定";$("itemLines").innerHTML="";addItemRow();$("sidePrice").value="";$("drinkPrice").value="";$("formTitle").textContent="添加订单";$("saveBtn").textContent="添加订单";$("cancelEditBtn").classList.add("hidden");updateFormTotal()}
-function render(){const list=todayOrders();$("todayPortions").textContent=list.reduce((n,o)=>n+normalizedItems(o).reduce((a,i)=>a+(Number(i.qty)||1),0),0);$("totalCount").textContent=list.length;$("paidCount").textContent=list.filter(o=>o.paid).length;$("unpaidCount").textContent=list.filter(o=>!o.paid).length;$("statsDate").textContent=new Date().toLocaleDateString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit"});
+function render(){const list=todayOrders();const serving=splitServingCounts(list);$("todayPortions").textContent=`${serving.dumpling}/${serving.wonton}`;$("todayPackCount").textContent=packedOrderCount(list);$("totalCount").textContent=list.length;$("paidCount").textContent=list.filter(o=>o.paid).length;$("statsDate").textContent=new Date().toLocaleDateString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit"});
 
 let visible=list;if(mode==="display")visible=visible.filter(o=>!(isServed(o)&&o.paid));
 visible=sortedOrders(visible);const shown=visible.filter(o=>filter==="all"||(filter==="paid"?o.paid:!o.paid));
@@ -157,13 +161,13 @@ function renderHistory(){const list=filteredHistory(),pages=Math.max(1,Math.ceil
 function renderMonthlyStats(){
  const value=$("monthPicker").value||new Date().toISOString().slice(0,7);const [y,m]=value.split("-").map(Number);
  const list=orders.filter(o=>{const d=new Date(o.created_at);return d.getFullYear()===y&&d.getMonth()+1===m});
- const portions=list.reduce((n,o)=>n+normalizedItems(o).reduce((a,i)=>a+(Number(i.qty)||1),0),0),revenue=list.reduce((n,o)=>n+calc(o),0);
- $("monthOrderCount").textContent=list.length;$("monthPortions").textContent=portions;$("monthRevenue").textContent="¥"+revenue.toFixed(2).replace(/\.00$/,"");
+ const serving=splitServingCounts(list),totalPortions=serving.dumpling+serving.wonton,revenue=list.reduce((n,o)=>n+calc(o),0);
+ $("monthOrderCount").textContent=list.length;$("monthRevenue").textContent="¥"+revenue.toFixed(2).replace(/\.00$/,"");$("monthPortions").textContent=`${serving.dumpling}/${serving.wonton}`;$("monthPackCount").textContent=packedOrderCount(list);
  const counts={};list.forEach(o=>normalizedItems(o).forEach(i=>counts[i.type]=(counts[i.type]||0)+(Number(i.qty)||1)));
  const catalogNames=catalog.map(x=>x.name);const rows=catalog.map(x=>[x.name,counts[x.name]||0]);
  const unknown=Object.entries(counts).filter(([name])=>!catalogNames.includes(name)).sort((a,b)=>b[1]-a[1]);
- const allRows=rows.concat(unknown);
- $("monthTypeStats").innerHTML=allRows.length?allRows.map(([name,count])=>`<div class="chartrow"><span>${esc(name)}</span><div class="typebar"><i style="width:${portions?count/portions*100:0}%"></i></div><b>${count}份</b></div>`).join(""):'<div class="muted">后台尚未添加饺子品种</div>';
+ const allRows=rows.concat(unknown).map((row,index)=>({...{row,index}})).sort((a,b)=>b.row[1]-a.row[1]||a.index-b.index).map(x=>x.row);
+ $("monthTypeStats").innerHTML=allRows.length?allRows.map(([name,count])=>`<div class="chartrow"><span>${esc(name)}</span><div class="typebar"><i style="width:${totalPortions?count/totalPortions*100:0}%"></i></div><b>${count}份</b></div>`).join(""):'<div class="muted">后台尚未添加饺子品种</div>';
 }
 
 function renderCatalog(){const host=$("catalogList");if(!host)return;host.innerHTML=catalog.map(x=>{const p=normalizePrices(x.prices,x);return `<div class="admin-item" data-catalog-id="${x.id}"><div class="row"><b>${esc(x.name)}</b><div style="display:flex;align-items:center;gap:8px"><span class="muted">${x.active?"使用中":"已停用"}</span><div class="sort-actions"><button class="secondary" data-cat-action="up" title="上移">↑</button><button class="secondary" data-cat-action="down" title="下移">↓</button></div></div></div><div class="grid" style="margin-top:8px"><div><label>小份</label><input class="edit-small" type="number" min="0" step="0.5" value="${p["小份"]??""}"></div><div><label>中份</label><input class="edit-medium" type="number" min="0" step="0.5" value="${p["中份"]??""}"></div><div><label>大份</label><input class="edit-large" type="number" min="0" step="0.5" value="${p["大份"]??""}"></div></div><div class="actions"><button class="secondary" data-cat-action="save">保存价格</button><button class="danger" data-cat-action="delete">删除</button></div></div>`}).join("")||'<div class="empty">暂无品种</div>'}
@@ -196,7 +200,7 @@ async function persistCatalogOrder(reordered){
 
 function renderStats(list){const buckets=[["11:00–11:30",660,690],["11:30–12:00",690,720],["12:00–12:30",720,750],["12:30–13:00",750,780],["17:30–18:00",1050,1080],["18:00以后",1080,1440],["其它时间",-1,-1]];
 const counts=buckets.map(([name,a,b])=>[name,list.filter(o=>{const d=new Date(o.created_at),m=d.getHours()*60+d.getMinutes();return a<0?!(m>=660&&m<780)&&!(m>=1050):m>=a&&m<b}).length]);const max=Math.max(1,...counts.map(x=>x[1]));$("timeStats").innerHTML=counts.map(([n,c])=>`<div class="chartrow"><span>${n}</span><div class="barbg"><div class="bar" style="width:${c/max*100}%"></div></div><b>${c}</b></div>`).join("");
-const totals=types.map(t=>[t,list.reduce((s,o)=>s+normalizedItems(o).filter(i=>i.type===t).reduce((n,i)=>n+(Number(i.qty)||1),0),0)]),sum=totals.reduce((s,x)=>s+x[1],0);
+const totals=types.map((t,index)=>({row:[t,list.reduce((s,o)=>s+normalizedItems(o).filter(i=>i.type===t).reduce((n,i)=>n+(Number(i.qty)||1),0),0)],index})).sort((a,b)=>b.row[1]-a.row[1]||a.index-b.index).map(x=>x.row),sum=totals.reduce((s,x)=>s+x[1],0);
 $("typeStats").innerHTML=totals.map(([t,c])=>`<div class="chartrow"><span>${t}</span><div class="typebar"><i style="width:${sum?c/sum*100:0}%"></i></div><b>${c}份</b></div>`).join("")+`<div class="muted">总计 ${sum} 份</div>`}
 function setMode(m){mode=m;localStorage.setItem("xianduoduo_mode",m);filter="all";$("modeCard").classList.add("hidden");$("workspace").classList.remove("hidden");document.querySelectorAll(".operator-only").forEach(el=>el.classList.toggle("hidden",m!=="operator"));render()}
 $("operatorMode").onclick=async()=>{await loadCatalog();resetForm();setMode("operator")};$("displayMode").onclick=()=>setMode("display");$("switchMode").onclick=()=>{$("workspace").classList.add("hidden");$("modeCard").classList.remove("hidden");mode=null};
